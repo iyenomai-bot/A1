@@ -4,12 +4,14 @@ const statusEl = document.getElementById('status');
 const headlineList = document.getElementById('headline-list');
 const galleryGrid = document.getElementById('gallery-grid');
 const categorySelect = document.getElementById('category');
+const searchForm = document.getElementById('search-form');
 const searchInput = document.getElementById('search-input');
 const nextStoryBtn = document.getElementById('next-story-btn');
 const refreshBtn = document.getElementById('refresh-btn');
 const resetBtn = document.getElementById('reset-btn');
 
-let currentArticles = [];   
+let currentArticles = [];
+let featuredIndex = 0;
 
 // Big featured story
 const showFeatured = (article) => {
@@ -27,7 +29,7 @@ const showFeatured = (article) => {
   }
 };
 
-// 6 small headline cards 
+// 6 small headline cards
 const showHeadlines = (articles) => {
   let html = '';
 
@@ -53,7 +55,6 @@ const showHeadlines = (articles) => {
   headlineList.innerHTML = html;
 };
 
-
 const showGallery = (articles) => {
   let html = '';
 
@@ -69,7 +70,7 @@ const showGallery = (articles) => {
   galleryGrid.innerHTML = html;
 };
 
-// Ask the API for the top headlines 
+// Endpoint 1: top headlines by category
 const getHeadlines = async (category) => {
   statusEl.textContent = 'Loading...';
   const url = `${BASE_URL}/top-headlines?category=${category}&lang=en&max=10&apikey=${API_KEY}`;
@@ -85,9 +86,37 @@ const getHeadlines = async (category) => {
   showGallery(currentArticles);
 };
 
+// Endpoint 2: search by keyword
+const searchNews = async (query) => {
+  statusEl.textContent = 'Searching...';
+  const url = `${BASE_URL}/search?q=${query}&lang=en&max=10&apikey=${API_KEY}`;
+  const response = await fetch(url);
+  const data = await response.json();
+
+  currentArticles = data.articles;
+  featuredIndex = 0;
+
+  if (currentArticles.length === 0) {
+    statusEl.textContent = `No stories found for "${query}". Try a different word.`;
+    return;
+  }
+
+  statusEl.textContent = `Showing ${currentArticles.length} stories for "${query}".`;
+  showFeatured(currentArticles[0]);
+  showHeadlines(currentArticles);
+  showGallery(currentArticles);
+};
+
 // Dropdown: load the chosen category
 categorySelect.addEventListener('change', () => {
+  searchInput.value = '';
   getHeadlines(categorySelect.value);
+});
+
+// Search form: run the search on click or Enter
+searchForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  searchNews(searchInput.value);
 });
 
 // Next story: move the featured story along the list
@@ -96,7 +125,7 @@ nextStoryBtn.addEventListener('click', () => {
 
   featuredIndex = featuredIndex + 1;
   if (featuredIndex >= currentArticles.length) {
-    featuredIndex = 0;   // back to the first story
+    featuredIndex = 0;
   }
   showFeatured(currentArticles[featuredIndex]);
 });
@@ -113,7 +142,7 @@ resetBtn.addEventListener('click', () => {
   getHeadlines('technology');
 });
 
-// Load headlines when the page first opens (async functions return a Promise)
+// Load headlines when the page first opens
 getHeadlines(categorySelect.value).then(() => {
   console.log('Headlines loaded');
 });
