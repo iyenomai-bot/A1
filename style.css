@@ -183,3 +183,20 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
   .gallery-grid > :nth-child(4n+2),
   .gallery-grid > :nth-child(4n+3) { background: var(--gray-dark); }
 }
+
+/* Headline links */
+.mini-card h3 a { color: var(--ink); text-decoration: none; }
+.mini-card h3 a:hover { text-decoration: underline; }
+
+/* Phone fixes */
+@media (max-width: 640px) {
+  .field select { width: 100%; max-width: 20rem; }
+}
+
+/* Very small phones */
+@media (max-width: 400px) {
+  .navbar { padding: 0.75rem 1rem; }
+  .navbar nav { gap: 0.75rem; font-size: 0.8rem; }
+  .hero { padding: 1.5rem 1rem; }
+  .top-stories, .featured, .gallery { padding: 1.5rem 1rem; }
+}
