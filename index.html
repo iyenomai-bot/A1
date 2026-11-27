@@ -7,7 +7,85 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- page content goes here -->
+    <!-- 1. Nav bar -->
+  <header class="navbar">
+    <a class="logo" href="#top" aria-label="Daily Headlines home">DH</a>
+    <nav aria-label="Main">
+      <a href="#top-stories">Top stories</a>
+      <a href="#featured">Featured</a>
+      <a href="#gallery">Gallery</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 2. Pink hero -->
+    <section class="hero">
+      <h1>Daily Headlines</h1>
+      <div class="field">
+        <label for="category">Choose a category</label>
+        <select id="category" name="category">
+          <option value="general">General</option>
+          <option value="world">World</option>
+          <option value="nation">Canada</option>
+          <option value="business">Business</option>
+          <option value="technology" selected>Technology</option>
+          <option value="sports">Sports</option>
+          <option value="science">Science</option>
+          <option value="health">Health</option>
+          <option value="entertainment">Entertainment</option>
+        </select>
+      </div>
+      <p>Pick a category or search for a topic, and the latest stories load without refreshing the page.</p>
+      <div class="hero-buttons">
+        <button type="button" id="refresh-btn">Refresh</button>
+        <button type="button" id="reset-btn">Reset</button>
+      </div>
+    </section>
+
+    <!-- 3. Gray search band -->
+    <div class="search-band">
+      <form id="search-form">
+        <label for="search-input">Search news</label>
+        <input id="search-input" name="q" type="search" placeholder="Try: Saskatchewan" required>
+        <button type="submit">Search</button>
+      </form>
+    </div>
+    <p id="status" role="status">Loading headlines...</p>
+
+    <!-- 4. Heading + 6 small cards -->
+    <section id="top-stories" class="top-stories">
+      <h2>Top stories</h2>
+      <div id="headline-list" class="headline-list"></div>
+    </section>
+
+    <!-- 5. Featured story: big image + text + 2 buttons -->
+    <section id="featured" class="featured">
+      <img id="featured-image" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+      <div class="featured-text">
+        <h2 id="featured-title">Featured story</h2>
+        <p id="featured-description"></p>
+        <ul>
+          <li id="featured-source"></li>
+          <li id="featured-date"></li>
+        </ul>
+        <div class="featured-buttons">
+          <a id="featured-link" class="button" href="#featured">Read full story</a>
+          <button type="button" id="next-story-btn">Next story</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Photo gallery (4 x 3 grid) -->
+    <section id="gallery" class="gallery">
+      <h2>Photo gallery</h2>
+      <div id="gallery-grid" class="gallery-grid"></div>
+    </section>
+  </main>
+
+  <!-- 7. Footer -->
+  <footer class="footer">
+    <p>News data provided by GNews.</p>
+  </footer>
 
   <script src="config.js"></script>
   <script src="script.js"></script>
