@@ -3,14 +3,20 @@ const BASE_URL = 'https://gnews.io/api/v4';
 const statusEl = document.getElementById('status');
 const headlineList = document.getElementById('headline-list');
 const galleryGrid = document.getElementById('gallery-grid');
+const categorySelect = document.getElementById('category');
+const searchInput = document.getElementById('search-input');
+const nextStoryBtn = document.getElementById('next-story-btn');
+const refreshBtn = document.getElementById('refresh-btn');
+const resetBtn = document.getElementById('reset-btn');
 
+let currentArticles = [];  
 
 const escapeHTML = (text = '') =>
   String(text).replace(/[&<>"']/g, (ch) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[ch]));
 
-// (article 1)
+
 const showFeatured = (article) => {
   const date = new Date(article.publishedAt).toLocaleDateString('en-CA', {
     year: 'numeric', month: 'long', day: 'numeric'
@@ -29,7 +35,7 @@ const showFeatured = (article) => {
   }
 };
 
-// small headline cards
+
 const showHeadlines = (articles) => {
   headlineList.innerHTML = articles.map((a) => `
     <article class="mini-card">
@@ -56,17 +62,45 @@ const showGallery = (articles) => {
   galleryGrid.innerHTML = cells.join('');
 };
 
-// Ask the API for the top headlines
+// Ask the API for the top headlines 
 const getHeadlines = async (category) => {
+  statusEl.textContent = 'Loading...';
   const url = `${BASE_URL}/top-headlines?category=${category}&lang=en&max=10&apikey=${API_KEY}`;
   const response = await fetch(url);
   const data = await response.json();
-  const articles = data.articles;
 
-  statusEl.textContent = `Showing ${articles.length} ${category} stories.`;
-  showFeatured(articles[0]);
-  showHeadlines(articles.slice(1, 7));
-  showGallery(articles);
+  currentArticles = data.articles;
+  featuredIndex = 0;
+
+  statusEl.textContent = `Showing ${currentArticles.length} ${category} stories.`;
+  showFeatured(currentArticles[0]);
+  showHeadlines(currentArticles.slice(1, 7));
+  showGallery(currentArticles);
 };
 
-getHeadlines('technology');
+// Dropdown: load the chosen category
+categorySelect.addEventListener('change', () => {
+  getHeadlines(categorySelect.value);
+});
+
+// Next story: move the featured story along the list
+nextStoryBtn.addEventListener('click', () => {
+  if (currentArticles.length === 0) return;
+  featuredIndex = (featuredIndex + 1) % currentArticles.length;
+  showFeatured(currentArticles[featuredIndex]);
+});
+
+// Refresh: ask the API again for the same category
+refreshBtn.addEventListener('click', () => {
+  getHeadlines(categorySelect.value);
+});
+
+// Reset: back to the starting view
+resetBtn.addEventListener('click', () => {
+  categorySelect.value = 'technology';
+  searchInput.value = '';
+  getHeadlines('technology');
+});
+
+// Load headlines when the page first opens
+getHeadlines(categorySelect.value);
