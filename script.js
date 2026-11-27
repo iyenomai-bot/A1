@@ -70,41 +70,71 @@ const showGallery = (articles) => {
   galleryGrid.innerHTML = html;
 };
 
+// Shows a message and clears the old stories when something goes wrong
+const showError = (message) => {
+  statusEl.textContent = message;
+  headlineList.innerHTML = '';
+  galleryGrid.innerHTML = '';
+};
+
 // Endpoint 1: top headlines by category
 const getHeadlines = async (category) => {
   statusEl.textContent = 'Loading...';
-  const url = `${BASE_URL}/top-headlines?category=${category}&lang=en&max=10&apikey=${API_KEY}`;
-  const response = await fetch(url);
-  const data = await response.json();
 
-  currentArticles = data.articles;
-  featuredIndex = 0;
+  try {
+    const url = `${BASE_URL}/top-headlines?category=${category}&lang=en&max=10&apikey=${API_KEY}`;
+    const response = await fetch(url);
 
-  statusEl.textContent = `Showing ${currentArticles.length} ${category} stories.`;
-  showFeatured(currentArticles[0]);
-  showHeadlines(currentArticles);
-  showGallery(currentArticles);
+    if (!response.ok) {
+      throw new Error(`The news service answered with status ${response.status}.`);
+    }
+
+    const data = await response.json();
+    currentArticles = data.articles;
+    featuredIndex = 0;
+
+    if (currentArticles.length === 0) {
+      showError(`No ${category} stories found right now. Try another category.`);
+      return;
+    }
+
+    statusEl.textContent = `Showing ${currentArticles.length} ${category} stories.`;
+    showFeatured(currentArticles[0]);
+    showHeadlines(currentArticles);
+    showGallery(currentArticles);
+  } catch (error) {
+    showError(`Could not load the news. ${error.message} Check your connection and try again.`);
+  }
 };
 
 // Endpoint 2: search by keyword
 const searchNews = async (query) => {
   statusEl.textContent = 'Searching...';
-  const url = `${BASE_URL}/search?q=${query}&lang=en&max=10&apikey=${API_KEY}`;
-  const response = await fetch(url);
-  const data = await response.json();
 
-  currentArticles = data.articles;
-  featuredIndex = 0;
+  try {
+    const url = `${BASE_URL}/search?q=${query}&lang=en&max=10&apikey=${API_KEY}`;
+    const response = await fetch(url);
 
-  if (currentArticles.length === 0) {
-    statusEl.textContent = `No stories found for "${query}". Try a different word.`;
-    return;
+    if (!response.ok) {
+      throw new Error(`The news service answered with status ${response.status}.`);
+    }
+
+    const data = await response.json();
+    currentArticles = data.articles;
+    featuredIndex = 0;
+
+    if (currentArticles.length === 0) {
+      showError(`No stories found for "${query}". Try a different word.`);
+      return;
+    }
+
+    statusEl.textContent = `Showing ${currentArticles.length} stories for "${query}".`;
+    showFeatured(currentArticles[0]);
+    showHeadlines(currentArticles);
+    showGallery(currentArticles);
+  } catch (error) {
+    showError(`Could not search the news. ${error.message} Check your connection and try again.`);
   }
-
-  statusEl.textContent = `Showing ${currentArticles.length} stories for "${query}".`;
-  showFeatured(currentArticles[0]);
-  showHeadlines(currentArticles);
-  showGallery(currentArticles);
 };
 
 // Dropdown: load the chosen category
