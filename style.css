@@ -51,7 +51,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
   outline-offset: 2px;
 }
 
-/* 1. Nav bar */
+
 .navbar {
   display: flex;
   justify-content: space-between;
@@ -88,7 +88,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
   font-size: 0.85rem;
 }
 
-/* 3. Search band */
+
 .search-band { background: var(--gray-light); padding: 1rem 1.5rem; }
 #search-form {
   display: flex;
@@ -106,7 +106,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
   color: var(--muted);
 }
 
-/* shared section width */
+
 .top-stories, .featured, .gallery {
   max-width: 1100px;
   margin: 0 auto;
@@ -127,7 +127,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .mini-card h3 { margin: 0 0 0.25rem; font-size: 1rem; line-height: 1.25; }
 .mini-card p { margin: 0; font-size: 0.9rem; color: var(--muted); }
 
-/* 5. Featured story */
+
 .featured { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center; }
 .featured img {
   width: 100%;
@@ -141,7 +141,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 #next-story-btn { background: var(--gray-light); color: var(--ink); }
 #next-story-btn:hover { background: var(--gray-mid); }
 
-/* 6. Gallery (4 x 3) */
+
 .gallery h2 { text-align: center; }
 .gallery-grid {
   display: grid;
@@ -160,16 +160,16 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .gallery-grid > :nth-child(8n+5),
 .gallery-grid > :nth-child(8n+7) { background: var(--gray-dark); }
 
-/* 7. Footer */
+
 .footer { background: var(--gray-light); padding: 2.5rem 1.5rem; text-align: center; margin-top: 1rem; }
 .footer p { margin: 0; }
 
-/* Tablet */
+
 @media (max-width: 900px) {
   .headline-list { grid-template-columns: repeat(2, 1fr); }
 }
 
-/* Phone */
+
 @media (max-width: 640px) {
   .navbar nav { gap: 1rem; font-size: 0.9rem; }
   .hero-buttons { gap: 1.5rem; }
