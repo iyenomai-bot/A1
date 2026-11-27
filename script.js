@@ -9,24 +9,16 @@ const nextStoryBtn = document.getElementById('next-story-btn');
 const refreshBtn = document.getElementById('refresh-btn');
 const resetBtn = document.getElementById('reset-btn');
 
-let currentArticles = [];  
+let currentArticles = [];   
 
-const escapeHTML = (text = '') =>
-  String(text).replace(/[&<>"']/g, (ch) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[ch]));
-
-
+// Big featured story
 const showFeatured = (article) => {
-  const date = new Date(article.publishedAt).toLocaleDateString('en-CA', {
-    year: 'numeric', month: 'long', day: 'numeric'
-  });
   const image = document.getElementById('featured-image');
 
   document.getElementById('featured-title').textContent = article.title;
   document.getElementById('featured-description').textContent = article.description;
   document.getElementById('featured-source').textContent = `Source: ${article.source.name}`;
-  document.getElementById('featured-date').textContent = `Published: ${date}`;
+  document.getElementById('featured-date').textContent = `Published: ${article.publishedAt.slice(0, 10)}`;
   document.getElementById('featured-link').href = article.url;
 
   if (article.image) {
@@ -35,31 +27,46 @@ const showFeatured = (article) => {
   }
 };
 
-
+// 6 small headline cards 
 const showHeadlines = (articles) => {
-  headlineList.innerHTML = articles.map((a) => `
-    <article class="mini-card">
-      ${a.image ? `<img src="${escapeHTML(a.image)}" alt="" loading="lazy">` : ''}
-      <div>
-        <h3><a href="${escapeHTML(a.url)}" target="_blank" rel="noopener">${escapeHTML(a.title)}</a></h3>
-        <p>${escapeHTML(a.source.name)}</p>
-      </div>
-    </article>
-  `).join('');
+  let html = '';
+
+  for (let i = 1; i <= 6; i++) {
+    const a = articles[i];
+    if (a) {
+      let img = '';
+      if (a.image) {
+        img = `<img src="${a.image}" alt="">`;
+      }
+      html += `
+        <article class="mini-card">
+          ${img}
+          <div>
+            <h3><a href="${a.url}" target="_blank" rel="noopener">${a.title}</a></h3>
+            <p>${a.source.name}</p>
+          </div>
+        </article>
+      `;
+    }
+  }
+
+  headlineList.innerHTML = html;
 };
 
 
 const showGallery = (articles) => {
-  const cells = [];
+  let html = '';
+
   for (let i = 0; i < 12; i++) {
-    const article = articles[i];
-    cells.push(
-      article && article.image
-        ? `<img src="${escapeHTML(article.image)}" alt="${escapeHTML(article.title)}" loading="lazy">`
-        : '<div></div>'
-    );
+    const a = articles[i];
+    if (a && a.image) {
+      html += `<img src="${a.image}" alt="${a.title}" loading="lazy">`;
+    } else {
+      html += '<div></div>';
+    }
   }
-  galleryGrid.innerHTML = cells.join('');
+
+  galleryGrid.innerHTML = html;
 };
 
 // Ask the API for the top headlines 
@@ -74,7 +81,7 @@ const getHeadlines = async (category) => {
 
   statusEl.textContent = `Showing ${currentArticles.length} ${category} stories.`;
   showFeatured(currentArticles[0]);
-  showHeadlines(currentArticles.slice(1, 7));
+  showHeadlines(currentArticles);
   showGallery(currentArticles);
 };
 
@@ -86,7 +93,11 @@ categorySelect.addEventListener('change', () => {
 // Next story: move the featured story along the list
 nextStoryBtn.addEventListener('click', () => {
   if (currentArticles.length === 0) return;
-  featuredIndex = (featuredIndex + 1) % currentArticles.length;
+
+  featuredIndex = featuredIndex + 1;
+  if (featuredIndex >= currentArticles.length) {
+    featuredIndex = 0;   // back to the first story
+  }
   showFeatured(currentArticles[featuredIndex]);
 });
 
@@ -102,5 +113,7 @@ resetBtn.addEventListener('click', () => {
   getHeadlines('technology');
 });
 
-// Load headlines when the page first opens
-getHeadlines(categorySelect.value);
+// Load headlines when the page first opens (async functions return a Promise)
+getHeadlines(categorySelect.value).then(() => {
+  console.log('Headlines loaded');
+});
